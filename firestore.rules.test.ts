@@ -10,6 +10,8 @@ interface LostItemPayload {
   itemName?: unknown;
   category?: unknown;
   foundLocation?: unknown;
+  foundDate?: unknown;
+  retentionDays?: unknown;
   status?: unknown;
   ownerId?: unknown;
   createdAt?: unknown;
@@ -20,6 +22,7 @@ interface LostItemPayload {
 
 const REQUEST_TIME = 'SERVER_TIME';
 const VALID_ID_REGEX = /^[a-zA-Z0-9_-]+$/;
+const VALID_DATE_REGEX = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/;
 
 function simulateCreate(
   auth: { uid: string; emailVerified: boolean } | null,
@@ -31,7 +34,7 @@ function simulateCreate(
     return 'PERMISSION_DENIED';
   }
   const required = ['itemName', 'category', 'foundLocation', 'status', 'ownerId', 'createdAt', 'updatedAt'];
-  const allowed = [...required, 'returnedAt'];
+  const allowed = [...required, 'foundDate', 'retentionDays', 'returnedAt'];
   const keys = Object.keys(payload);
   if (!required.every((k) => keys.includes(k)) || !keys.every((k) => allowed.includes(k))) {
     return 'PERMISSION_DENIED';
@@ -44,6 +47,16 @@ function simulateCreate(
   }
   if (typeof payload.foundLocation !== 'string' || payload.foundLocation.length < 1 || payload.foundLocation.length > 150) {
     return 'PERMISSION_DENIED';
+  }
+  if ('foundDate' in payload) {
+    if (typeof payload.foundDate !== 'string' || payload.foundDate.length !== 10 || !VALID_DATE_REGEX.test(payload.foundDate)) {
+      return 'PERMISSION_DENIED';
+    }
+  }
+  if ('retentionDays' in payload) {
+    if (typeof payload.retentionDays !== 'number' || !Number.isInteger(payload.retentionDays) || payload.retentionDays < 0 || payload.retentionDays > 36500) {
+      return 'PERMISSION_DENIED';
+    }
   }
   if (payload.status !== '보관중') return 'PERMISSION_DENIED';
   if ('returnedAt' in payload) return 'PERMISSION_DENIED';

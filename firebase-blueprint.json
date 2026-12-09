@@ -2,7 +2,7 @@
   "entities": {
     "LostItem": {
       "title": "LostItem",
-      "description": "A registered lost-and-found item stored in Firestore with custody status tracking.",
+      "description": "A registered lost-and-found item stored in Firestore with custody status and optional retention tracking.",
       "type": "object",
       "properties": {
         "itemName": {
@@ -22,6 +22,17 @@
           "description": "Location where the item was found (발견 장소).",
           "minLength": 1,
           "maxLength": 150
+        },
+        "foundDate": {
+          "type": "string",
+          "description": "Date the item was found in YYYY-MM-DD format (습득일).",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "retentionDays": {
+          "type": "integer",
+          "description": "Custody retention period in days (보관 기한(일))."
         },
         "status": {
           "type": "string",
