@@ -1,0 +1,73 @@
+{
+  "entities": {
+    "LostItem": {
+      "title": "LostItem",
+      "description": "A registered lost-and-found item stored in Firestore with custody status tracking.",
+      "type": "object",
+      "properties": {
+        "itemName": {
+          "type": "string",
+          "description": "Name of the found item (물품명).",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "category": {
+          "type": "string",
+          "description": "Category of the found item (분류).",
+          "minLength": 1,
+          "maxLength": 50
+        },
+        "foundLocation": {
+          "type": "string",
+          "description": "Location where the item was found (발견 장소).",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "status": {
+          "type": "string",
+          "description": "Current custody status of the lost item.",
+          "enum": ["보관중", "반환 완료"]
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "UID of the authenticated user who registered the item.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the item was registered."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest update."
+        },
+        "returnedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the item was marked as 반환 완료."
+        }
+      },
+      "required": [
+        "itemName",
+        "category",
+        "foundLocation",
+        "status",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/lost_items/{itemId}": {
+      "schema": {
+        "$ref": "#/entities/LostItem"
+      },
+      "description": "Collection of lost-and-found items scoped by ownerId."
+    }
+  }
+}
